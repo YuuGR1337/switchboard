@@ -4,7 +4,7 @@ Notable changes in each release. Full notes: [Releases](https://github.com/suren
 
 ## [0.10.1](https://github.com/surenganne/switchboard/releases/tag/v0.10.1) - 2026-11-28
 
-- Fixes from the review of `/switchboard:gaps` ([#42](https://github.com/surenganne/switchboard/pull/42)): `route` judges a gap on the best candidate's score, not the first one's; a failed gap-log write no longer fails `route`; `gaps.jsonl` no longer stores `stack`; appends to `choices.jsonl`, `usage.jsonl` and `gaps.jsonl` never follow a symlink; `forget` descriptions name all the history it deletes; docs say where direct-choice gaps live; the no-network test covers more standard-library network modules
+- Fixes from the review of `/switchboard:gaps` ([#42](https://github.com/surenganne/switchboard/pull/42)): `route` judges a gap on the best candidate's score, not the first one's; a failed gap-log write no longer fails `route`; `gaps.jsonl` no longer stores `stack`; appends to `choices.jsonl`, `usage.jsonl` and `gaps.jsonl` never follow a symlink (also where `O_NOFOLLOW` is missing) and reset an existing log to 0600; `forget` descriptions name all the history it deletes; docs say where direct-choice gaps live; the no-network test covers more standard-library network modules
 
 ## [0.10.0](https://github.com/surenganne/switchboard/releases/tag/v0.10.0) - 2026-11-28
 

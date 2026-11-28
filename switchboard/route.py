@@ -92,7 +92,7 @@ def route(task: dict, profiles: dict, inventory: dict, past: list[dict]) -> dict
         cands.append(c)
     overlap = len(cands) >= 2
     out = {"candidates": cands, "overlap": overlap, **({"next": NEXT} if overlap else {})}
-    if not cands or max(c["score"] for c in cands) < GAP_SCORE:
+    if not scored or max(x[1] for x in scored) < GAP_SCORE:  # every eligible entry, not just the shortlist
         out["gap"] = True  # no installed entry fits this task type; /switchboard:gaps lists them
     # context tools (such as context-mode) swap larger MCP results for a search stub Claude cannot read
     while len(json.dumps(out)) > MAX_BYTES and len(cands) > MIN_KEEP:

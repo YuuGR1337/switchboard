@@ -51,6 +51,23 @@ class GapsTest(unittest.TestCase):
             choices.record(TASK, ["a:x"], "a:x")
         self.assertEqual(target.read_text(), "keep\n")
 
+    def test_append_resets_an_existing_log_to_0600(self):
+        self.log.write_text("")
+        self.log.chmod(0o644)
+        self.assertTrue(gaps.record(TASK))
+        self.assertEqual(self.log.stat().st_mode & 0o777, 0o600)
+
+    def test_symlink_refused_without_o_nofollow(self):
+        from unittest import mock
+        from switchboard import paths
+        target = self.home / "elsewhere.txt"
+        target.write_text("keep\n")
+        self.log.symlink_to(target)
+        with mock.patch.object(paths.os, "O_NOFOLLOW", 0, create=True):
+            with self.assertRaises(OSError):
+                paths.append_private(self.log, "x\n")
+        self.assertEqual(target.read_text(), "keep\n")
+
     def test_record_skips_unknown_category(self):
         self.assertFalse(gaps.record({"category": "write my essay about Bob"}))
         self.assertFalse(self.log.exists())
