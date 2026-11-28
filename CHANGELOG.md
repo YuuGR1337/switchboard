@@ -2,6 +2,10 @@
 
 Notable changes in each release. Full notes: [Releases](https://github.com/surenganne/switchboard/releases).
 
+## [0.10.0](https://github.com/surenganne/switchboard/releases/tag/v0.10.0) - 2026-11-28
+
+- `/switchboard:review`: one short list combining audit, hygiene and gaps (at most 3 items per section, one action each), with an optional weekly session-start reminder (`{"review_reminder": false}` turns it off); `audit` groups now include `passed_over`, the top picks that were passed over ([#43](https://github.com/surenganne/switchboard/issues/43))
+
 ## [0.9.0](https://github.com/surenganne/switchboard/releases/tag/v0.9.0) - 2026-11-28
 
 - `/switchboard:gaps`: task types no installed skill covers, with a search phrase you can run yourself; `route` marks them `gap: true` ([#41](https://github.com/surenganne/switchboard/issues/41))

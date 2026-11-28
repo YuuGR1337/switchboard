@@ -106,8 +106,8 @@ class NoNetworkTest(unittest.TestCase):
                     found.add(m.split(".")[0])
         return found
 
-    def test_gaps_and_route_do_not_import_network_or_subprocess(self):
-        for name in ("gaps", "route"):
+    def test_gaps_route_and_review_do_not_import_network_or_subprocess(self):
+        for name in ("gaps", "route", "review"):
             self.assertFalse(self.imports(name, set()) & NETWORK, name)
 
 

@@ -7,20 +7,24 @@ from pathlib import Path
 
 try:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from switchboard import paths, profiles, route, scan_claude, usage
+    from switchboard import paths, profiles, review, route, scan_claude, usage
 
     ROUTE = ("Before using a skill or agent in one of them, call the switchboard `route` tool with a structured description "
              "of the task (role `assists` when the user wants help around a task, such as answering review comments), then offer the top 2–3 to the user with AskUserQuestion (one option per skill, the reason "
              "in its description, a past choice as a label) and call `record_choice` after they pick. If only one "
              "fits clearly, use it and say which.")
 
-    def message(overlap, n_pending):
+    REVIEW = "Switchboard: it's been a week since /switchboard:review; offer it to see what to fix."
+
+    def message(overlap, n_pending, review_due=False):
         parts = []
         if overlap:
             parts.append(f"Switchboard: these task areas have several installed skills or agents: {', '.join(overlap)}. {ROUTE}")
         if n_pending:
             parts.append(f"{'' if overlap else 'Switchboard: '}{n_pending} skills or agents are new or changed since profiling; "
                          "offer /switchboard:profile.")
+        if review_due:
+            parts.append(REVIEW)
         return " ".join(parts)
 
     def pending_is_news(pending) -> bool:
@@ -48,7 +52,7 @@ try:
             usage.clear_seen()
         pending = profiles.pending(inv)
         n_pending = len(pending) if pending and pending_is_news(pending) else 0
-        msg = message(route.overlap_categories(profiles.load_all(), inv), n_pending)
+        msg = message(route.overlap_categories(profiles.load_all(), inv), n_pending, review.due())
         if msg:
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": msg}}))
 

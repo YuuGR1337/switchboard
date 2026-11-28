@@ -99,7 +99,7 @@ def audit() -> list[dict]:
 
 
 def audit_rows(log: list) -> list[dict]:
-    groups = defaultdict(list)
+    groups, tops = defaultdict(list), defaultdict(set)
     for row in log:
         if not isinstance(row, dict):
             continue
@@ -108,7 +108,10 @@ def audit_rows(log: list) -> list[dict]:
                 and row["chosen"] not in (DIRECT, offered[0]):
             key = (row.get("category"), tuple(sorted(row.get("targets") or [])), tuple(sorted(row.get("focus") or [])))
             groups[key].append(row.get("chosen"))
-    return [{"category": c, "targets": list(t), "focus": list(f), "overrides": len(picked), "chosen": sorted(set(picked))}
+            if isinstance(offered[0], str):
+                tops[key].add(offered[0])
+    return [{"category": c, "targets": list(t), "focus": list(f), "overrides": len(picked), "chosen": sorted(set(picked)),
+             "passed_over": sorted(tops[(c, t, f)])}
             for (c, t, f), picked in sorted(groups.items(), key=lambda kv: (-len(kv[1]), str(kv[0])))
             if len(picked) >= 2]
 

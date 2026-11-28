@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from collections import Counter  # noqa: E402
 from datetime import date  # noqa: E402
 
-from switchboard import choices, gaps, hygiene, profiles, report, route, scan_claude, usage  # noqa: E402
+from switchboard import choices, gaps, hygiene, profiles, report, review, route, scan_claude, usage  # noqa: E402
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")  # newest first; the subset this server speaks
 OBJ = {"type": "object"}
 STRS = {"type": "array", "items": {"type": "string"}}
@@ -93,6 +93,10 @@ TOOLS = [
                     "picked direct), grouped and most frequent first, each with a search phrase the user may run "
                     "in a skill directory. Read-only; runs nothing.",
      "inputSchema": schema({"days": {"type": "integer", "minimum": gaps.MIN_DAYS, "maximum": gaps.MAX_DAYS}})},
+    {"name": "review", "description": "Weekly summary of what to fix: task types to re-profile (from audit), "
+                    "unused plugins/skills to turn off (from hygiene) and recurring gaps (from gaps), at most 3 "
+                    "each, each item with one suggested action. Read-only; changes and runs nothing.",
+     "inputSchema": schema()},
     {"name": "forget", "description": "Delete the local choice log. Pass confirm: true only after the user agreed.",
      "inputSchema": schema({"confirm": {"type": "boolean"}}, ["confirm"])},
     {"name": "report", "description": "Write a local HTML activity report to ~/.switchboard/report.html and return its path.",
@@ -200,6 +204,10 @@ def call_tool(name: str, args: dict):
         return {"groups": choices.audit()}
     if name == "gaps":
         return gaps.report(args.get("days", gaps.DEFAULT_DAYS))
+    if name == "review":
+        out = review.build(choices.audit(), hygiene_report(), gaps.report(), set(inventory()))
+        review.mark_run()
+        return out
     if name == "forget":
         if args.get("confirm") is not True:  # deleting the log needs an explicit yes from the user
             return {"removed": 0, "error": "confirm: ask the user first, then call again with confirm: true"}
