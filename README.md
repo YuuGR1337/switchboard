@@ -106,6 +106,10 @@ To also hold edits and agent calls until routing has happened, see
 | `/switchboard:hygiene` | Suggest unused plugins and skills to turn off, with the context tokens each would save |
 | `/switchboard:forget` | Delete your choice, usage and gap history (asks first) |
 
+Pairs well with [find-skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills):
+`/switchboard:gaps` tells you which task types have no skill, find-skills helps you find one, and Switchboard keeps
+the extra skills from overlapping. Switchboard never runs find-skills or installs anything itself.
+
 ## What you'll see
 
 Example output for session start and every command is in
