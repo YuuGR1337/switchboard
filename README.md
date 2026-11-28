@@ -101,6 +101,7 @@ To also hold edits and agent calls until routing has happened, see
 | `/switchboard:status` | Counts and overlapping task areas |
 | `/switchboard:audit` | Task types where you keep passing over the top pick |
 | `/switchboard:gaps` | Task types no installed skill covers, with a search phrase to find one |
+| `/switchboard:review` | A short list of what to fix (audit, hygiene and gaps), one action per item; session start can remind you weekly |
 | `/switchboard:report` | Build a local HTML report of your activity ([details](docs/reference.md#activity-report)) |
 | `/switchboard:hygiene` | Suggest unused plugins and skills to turn off, with the context tokens each would save |
 | `/switchboard:forget` | Delete your choice, usage and gap history (asks first) |

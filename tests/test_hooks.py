@@ -79,6 +79,28 @@ class HooksTest(unittest.TestCase):
         self.assertEqual(self.session(), "")
         self.assertTrue((self.sb / "inventory.json").exists())
 
+    def test_session_review_reminder_weekly_and_off(self):
+        f = self.sb / "review.json"
+        self.assertEqual(self.session(), "")  # first start only starts the clock
+        self.assertTrue(json.loads(f.read_text())["last_run"])
+        f.write_text(json.dumps({"last_run": "2020-01-01"}))
+        out = json.loads(self.session())["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("/switchboard:review", out)
+        self.assertEqual(self.session(), "")  # at most once a day
+        f.write_text(json.dumps({"last_run": "2020-01-01"}))
+        (self.sb / "settings.json").write_text(json.dumps({"review_reminder": False}))
+        self.assertEqual(self.session(), "")
+
+    def test_session_keeps_guidance_when_review_state_fails(self):
+        self.seed_review_profiles()
+        self.session()
+        f = self.sb / "review.json"
+        f.unlink()
+        f.mkdir()  # reading and writing the reminder state now fails
+        out = json.loads(self.session())["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("call the switchboard `route` tool", out)
+        self.assertNotIn("/switchboard:review", out)
+
     def test_session_lists_overlap_and_pending(self):
         from switchboard import profiles
         ch, proj = build_fixture(self.root)

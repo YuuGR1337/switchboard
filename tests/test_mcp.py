@@ -52,7 +52,16 @@ class McpTest(unittest.TestCase):
         self.assertEqual(tools, {"route", "record_choice", "pending_profiles", "save_profile", "pending_roles", "set_role",
                                  "pending_domains", "set_domain", "pending_focus_tags", "set_focus_tag",
                                  "pending_target_tags", "set_target_tag", "status", "audit", "gaps", "forget", "report",
-                                 "hygiene", "report_native_skills"})
+                                 "hygiene", "report_native_skills", "review"})
+
+    def test_review_empty_and_marks_run(self):
+        err, out = self.call("review")
+        self.assertFalse(err)
+        self.assertEqual(out, {"reprofile": {"items": []}, "turn_off": {"items": [], "note": "collecting 0/30 days"},
+                               "find_skill": {"items": []}})
+        home = Path(self.tmp.name) / "sbhome"
+        self.assertEqual(set(json.loads((home / "review.json").read_text())), {"last_run"})
+        self.assertEqual((home / "review.json").stat().st_mode & 0o777, 0o600)
 
     def test_hygiene_collecting(self):
         err, out = self.call("hygiene")

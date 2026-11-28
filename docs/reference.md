@@ -122,6 +122,40 @@ Gaps are logged to `~/.switchboard/gaps.jsonl` as task features and a date only 
 `choices.jsonl`, never your prompt). Setting `{"record_choices": false}` in `~/.switchboard/settings.json` stops
 gap logging too.
 
+### `/switchboard:review`
+
+One short list of what to fix, combining `/switchboard:audit`, `/switchboard:hygiene` and `/switchboard:gaps`.
+Each section shows at most 3 items, most important first, and each item has exactly one suggested action:
+
+```
+Re-profile
+- debugging · files · correctness: top pick passed over 3 times. /switchboard:profile ecc:debug superpowers:systematic-debugging
+Turn off
+- ecc@ecc (plugin, ≈21,300 tokens; also removes its MCP server chrome-devtools). Turn off ecc@ecc with /plugin
+- user:old-helper (skill, ≈48 tokens). Remove or move the folder ~/.claude/skills/old-helper
+Find a skill
+- testing · ui · accessibility: 4 times. npx skills find testing ui accessibility
+```
+
+The re-profile command names the top pick that kept being passed over and the skills chosen instead (installed
+skill ids only). "Turn off" shows a one-line note instead while usage logging is off or the hygiene window is
+still filling. When a section has more than 3 items, the rest are counted and the full command is named.
+Review runs nothing and changes no settings or data beyond the date of the last review: every action is yours
+to take. It never reads session transcripts, stores no prompts and makes no network calls.
+
+**Weekly reminder (optional).** When `/switchboard:review` hasn't run for 7 days or more, session start adds one
+line suggesting it, at most once a day:
+
+```
+Switchboard: it's been a week since /switchboard:review; offer it to see what to fix.
+```
+
+The first session start only starts the clock, so a new install isn't reminded straight away.
+`~/.switchboard/review.json` holds that starting date until your first review, then the date of your last review
+(recorded also while the reminder is off, so turning it back on counts from your real last review). The day's
+reminder is marked by an empty file in `state/`, so it shows once even when several sessions start together. Turn the reminder off with `{"review_reminder": false}` in
+`~/.switchboard/settings.json`.
+
 ### `/switchboard:report`
 
 ```
@@ -210,6 +244,7 @@ sections until Claude has run a skill or agent with usage logging on.
 | `profiles/*.json` | One profile per skill |
 | `choices.jsonl` | Per pick: date, task features (category, targets, focus, stack, depth, cost, role), skills offered, skill chosen (or the literal `direct`) |
 | `gaps.jsonl` | Per gap (a task no installed skill fitted): date and task features (category, targets, focus, stack, depth, cost, role) only |
+| `review.json` | One date only: the last `/switchboard:review`, or the first session start before any review, for the optional weekly reminder; the day's reminder marker is an empty file in `state/` |
 | `state/` | Per session: reminder-hook timestamps, the skill names you typed as `/name`, pending area names, and deny and choice timestamps (names and timestamps only, never the message); deleted after a day |
 | `report.html` | The latest activity report, written only when you run `/switchboard:report` |
 | `last_offer.json` | A hash of the unprofiled-skill list, so you are offered profiling only when it changes |

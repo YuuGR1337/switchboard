@@ -68,6 +68,7 @@ class ChoicesTest(unittest.TestCase):
         choices.record(TASK, ["a:x", "b:y"], "a:x")
         (g,) = choices.audit()
         self.assertEqual((g["category"], g["targets"], g["focus"], g["overrides"]), ("code-review", ["pr"], ["security"], 2))
+        self.assertEqual((g["passed_over"], g["chosen"]), (["a:x"], ["b:y"]))
 
     def test_audit_survives_dropped_choice(self):
         choices.record(TASK, ["a:x", "b:y"], "b:y", known={"a:x", "b:y"})
