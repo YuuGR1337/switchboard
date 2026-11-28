@@ -216,7 +216,9 @@ sections until Claude has run a skill or agent with usage logging on.
   `general-purpose` and `Explore`) have no files on disk, so they are not routed either.
 - An agent named like a skill or command from the same source gets the id `<source>:agent:<name>` (the skill
   or command keeps `<source>:<name>`); both are routed.
-- Fingerprints cover a skill's `.md` files only, so an update that changes only its scripts does not mark it
-  for re-profiling.
+- The scanner considers up to 200 companion files per skill, with Markdown first, and skips files larger than
+  1,000,000 bytes. It recognizes `.py`, `.sh`, `.bash`, `.zsh`, `.ps1`, `.psd1`, `.psm1`, `.js`, `.cjs`,
+  `.mjs`, `.jsx`, `.ts`, and `.tsx`. The script scan skips dependency and cache folders such as `node_modules`,
+  `.venv`, `__pycache__`, and `.git`. It skips script symlinks to keep the new scan within the skill folder.
 - Hygiene suggests whole plugins, not single plugin skills. Its token figures are estimates (about 4
   characters per token) and leave out MCP tools and hooks.
