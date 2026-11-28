@@ -1,7 +1,8 @@
 """Weekly review: one short list combining `audit`, `hygiene` and `gaps`, each item with exactly one action.
 
 Read-only: it changes no settings, runs nothing, never reads session transcripts, stores no prompts and makes no
-network calls. The only thing written is the date of the last review (for the optional session-start reminder).
+network calls. The only things written are a date in `review.json` (the last review, or the first session start
+before any review) and, when the optional session-start reminder is shown, an empty per-day marker in `state/`.
 """
 from __future__ import annotations
 
