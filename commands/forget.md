@@ -1,5 +1,5 @@
 ---
-description: Delete Switchboard's local record of which skills you picked and used
+description: Delete Switchboard's local history of which skills you picked and used, and the task types no skill fitted
 ---
 This deletes `~/.switchboard/choices.jsonl` (which skill you picked for which kind of task) and
 `~/.switchboard/usage.jsonl` with `first_seen.json` (which skills you used, for `/switchboard:hygiene`), and

@@ -149,6 +149,14 @@ class McpTest(unittest.TestCase):
         self.assertEqual(self.call("forget", confirm=True)[1]["gaps_removed"], 1)
         self.assertFalse((root / "gaps.jsonl").exists())
 
+    def test_gap_log_failure_does_not_fail_route(self):
+        root = Path(self.tmp.name) / "sbhome"
+        root.mkdir(exist_ok=True)
+        (root / "gaps.jsonl").mkdir()  # appending to the gap log now fails
+        err, r = self.call("route", task={"category": "docs", "targets": ["docs"]})
+        self.assertFalse(err)
+        self.assertIs(r.get("gap"), True)
+
     def test_status_lists_overlapping_skills(self):
         pend = self.call("pending_profiles", limit=20)[1]["pending"]
         skills = sorted((p for p in pend if p["kind"] == "skill"), key=lambda p: p["id"])[:2]

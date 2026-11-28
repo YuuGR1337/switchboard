@@ -10,7 +10,10 @@ from switchboard import choices, gaps
 PKG = Path(__file__).resolve().parent.parent / "switchboard"
 TASK = {"category": "testing", "targets": ["design"], "focus": ["accessibility"], "stack": ["python"],
         "summary": "check the checkout page for my client Acme"}
-NETWORK = {"socket", "urllib", "http", "subprocess"}
+# the networking and process modules of the standard library; a new one imported anywhere fails the test
+NETWORK = {"socket", "socketserver", "ssl", "select", "selectors", "asyncio", "urllib", "http", "ftplib", "poplib",
+           "imaplib", "smtplib", "telnetlib", "nntplib", "xmlrpc", "webbrowser", "wsgiref", "subprocess",
+           "multiprocessing", "concurrent", "pty"}
 
 
 class GapsTest(unittest.TestCase):
@@ -27,10 +30,26 @@ class GapsTest(unittest.TestCase):
     def test_record_stores_features_and_date_only(self):
         self.assertTrue(gaps.record(dict(TASK, targets=["design", "the Acme checkout page"])))
         (row,) = [json.loads(l) for l in self.log.read_text().splitlines()]
-        self.assertEqual(set(row), {"date", "category", "targets", "focus", "stack", "depth", "cost", "role"})
+        self.assertEqual(set(row), {"date", "category", "targets", "focus", "depth", "cost", "role"})  # no stack
         self.assertEqual(row["targets"], ["design"])
         self.assertNotIn("Acme", self.log.read_text())
         self.assertEqual(self.log.stat().st_mode & 0o777, 0o600)
+
+    def test_record_never_follows_a_symlink(self):
+        target = self.home / "elsewhere.txt"
+        target.write_text("keep\n")
+        self.log.symlink_to(target)
+        with self.assertRaises(OSError):
+            gaps.record(TASK)
+        self.assertEqual(target.read_text(), "keep\n")
+
+    def test_choice_log_never_follows_a_symlink(self):
+        target = self.home / "elsewhere.txt"
+        target.write_text("keep\n")
+        (self.home / "choices.jsonl").symlink_to(target)
+        with self.assertRaises(OSError):
+            choices.record(TASK, ["a:x"], "a:x")
+        self.assertEqual(target.read_text(), "keep\n")
 
     def test_record_skips_unknown_category(self):
         self.assertFalse(gaps.record({"category": "write my essay about Bob"}))
@@ -107,7 +126,7 @@ class NoNetworkTest(unittest.TestCase):
         return found
 
     def test_gaps_route_and_review_do_not_import_network_or_subprocess(self):
-        for name in ("gaps", "route", "review"):
+        for name in ("gaps", "route", "review", "choices", "usage", "paths"):
             self.assertFalse(self.imports(name, set()) & NETWORK, name)
 
 

@@ -1,6 +1,6 @@
 """Task types no installed skill covers, from `route` results with no good candidate and `direct` picks.
 
-Stores fixed-vocabulary task features and a date only: no prompt text, no free text. Read-only reporting
+Stores fixed-vocabulary task features (no `stack`) and a date only: no prompt text, no free text. Read-only reporting
 never runs anything or touches the network; the search phrase is for the user to run themselves if they wish.
 """
 from __future__ import annotations
@@ -27,12 +27,9 @@ def record(task: dict) -> bool:
     row = choices.features(task if isinstance(task, dict) else {})
     if row["category"] is None:
         return False
+    row.pop("stack")  # the only feature that is not a fixed value, and the gaps report never uses it
     row["date"] = date.today().isoformat()
-    log = _log()
-    if not log.exists():
-        paths.write_private(log, "")
-    with log.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, sort_keys=True) + "\n")
+    paths.append_private(_log(), json.dumps(row, sort_keys=True) + "\n")
     return True
 
 

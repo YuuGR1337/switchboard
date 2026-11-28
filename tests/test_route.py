@@ -203,6 +203,17 @@ class RouteTest(unittest.TestCase):
         self.assertGreaterEqual(r["candidates"][0]["score"], route.GAP_SCORE)
         self.assertNotIn("gap", r)
 
+    def test_no_gap_when_a_lower_role_group_scores_well(self):
+        """Role groups sort ahead of score, so the first candidate can score low while a later one fits well."""
+        inv = {"u:weak": {"kind": "skill"}, "u:strong": {"kind": "skill"}}
+        profs = {"u:weak": {"categories": ["docs"], "role": "performs", "targets": ["infra"]},
+                 "u:strong": {"categories": ["docs"], "targets": ["docs"], "focus": ["ux"]}}  # no role yet: group 1
+        r = route.route({"category": "docs", "targets": ["docs"], "focus": ["ux"]}, profs, inv, [])
+        self.assertEqual([c["id"] for c in r["candidates"]], ["u:weak", "u:strong"])
+        self.assertLess(r["candidates"][0]["score"], route.GAP_SCORE)
+        self.assertGreaterEqual(r["candidates"][1]["score"], route.GAP_SCORE)
+        self.assertNotIn("gap", r)
+
     def test_missing_category_rejected(self):
         with self.assertRaises(ValueError):
             route.route({"targets": ["pr"]}, FIX["profiles"], FIX["inventory"], [])

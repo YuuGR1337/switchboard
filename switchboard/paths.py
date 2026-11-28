@@ -30,6 +30,14 @@ def session_state(session_id) -> Path:
     return home() / "state" / f"{sid}.json"
 
 
+def append_private(path: Path, text: str) -> None:
+    """Append to a 0600 file, creating it if needed; never through a symlink (O_NOFOLLOW raises instead)."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(fd, "a", encoding="utf-8") as f:
+        f.write(text)
+
+
 def write_private(path: Path, text: str) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     # create with 0600 from the start so the content is never world-readable; never write through a symlink

@@ -2,6 +2,10 @@
 
 Notable changes in each release. Full notes: [Releases](https://github.com/surenganne/switchboard/releases).
 
+## [0.10.1](https://github.com/surenganne/switchboard/releases/tag/v0.10.1) - 2026-11-28
+
+- Fixes from the review of `/switchboard:gaps` ([#42](https://github.com/surenganne/switchboard/pull/42)): `route` judges a gap on the best candidate's score, not the first one's; a failed gap-log write no longer fails `route`; `gaps.jsonl` no longer stores `stack`; appends to `choices.jsonl`, `usage.jsonl` and `gaps.jsonl` never follow a symlink; `forget` descriptions name all the history it deletes; docs say where direct-choice gaps live; the no-network test covers more standard-library network modules
+
 ## [0.10.0](https://github.com/surenganne/switchboard/releases/tag/v0.10.0) - 2026-11-28
 
 - `/switchboard:review`: one short list combining audit, hygiene and gaps (at most 3 items per section, one action each), with an optional weekly session-start reminder (`{"review_reminder": false}` turns it off); `audit` groups now include `passed_over`, the top picks that were passed over ([#43](https://github.com/surenganne/switchboard/issues/43))
