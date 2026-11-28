@@ -49,6 +49,22 @@ class SectionsTest(unittest.TestCase):
         self.assertEqual(items[1]["action"], "Turn off ecc@ecc with /plugin")
         self.assertEqual(items[1]["mcp_servers"], ["m"])
 
+    def test_turn_off_says_file_for_commands_and_agents(self):
+        h = dict(EMPTY_HYGIENE, skills=[{"id": "user:cmd", "kind": "command", "path": "/c/cmd.md", "tokens": 9},
+                                        {"id": "user:ag", "kind": "agent", "path": "/a/ag.md", "tokens": 8},
+                                        {"id": "user:sk", "kind": "skill", "path": "/s/sk", "tokens": 7}])
+        self.assertEqual([i["action"] for i in review.turn_off(h)],
+                         ["Remove or move the file /c/cmd.md", "Remove or move the file /a/ag.md",
+                          "Remove or move the folder /s/sk"])
+
+    def test_omitted_includes_what_upstream_reports_left_out(self):
+        h = dict(EMPTY_HYGIENE, skills=[{"id": "user:s", "path": "/s", "tokens": 1}], omitted={"skills": 4, "plugins": 1})
+        out = review.build([], h, {"groups": [gap(5), gap(3)], "omitted": 6}, KNOWN)
+        self.assertEqual(out["turn_off"]["omitted"], 5)
+        self.assertEqual(out["find_skill"]["omitted"], 6)
+        out = review.build([], h, {"groups": [gap(n) for n in (8, 6, 4, 2)], "omitted": 6}, KNOWN)
+        self.assertEqual(out["find_skill"]["omitted"], 7)
+
     def test_turn_off_notes_when_hygiene_cannot_judge(self):
         out = review.build([], {"recording": False}, {"groups": []}, KNOWN)
         self.assertEqual(out["turn_off"], {"items": [], "note": "usage logging is off"})
@@ -104,15 +120,26 @@ class ReminderTest(unittest.TestCase):
         self.assertFalse(review.due("2026-11-28"))
 
     def test_reminder_off(self):
-        (self.home / "settings.json").write_text(json.dumps({"review_reminder": False}))
+        settings = self.home / "settings.json"
+        review.mark_run("2026-11-01")
+        settings.write_text(json.dumps({"review_reminder": False}))
         self.assertFalse(review.due("2026-11-28"))
-        review.mark_run("2026-11-28")
-        self.assertFalse(self.state.exists())  # nothing stored when the reminder is off
+        review.mark_run("2026-11-27")  # runs while off are still counted
+        settings.write_text(json.dumps({"review_reminder": True}))
+        self.assertFalse(review.due("2026-11-28"))  # re-enabling counts from the real last review
+
+    def test_concurrent_session_starts_remind_once(self):
+        review.mark_run("2026-11-01")
+        self.assertEqual([review.due("2026-11-28") for _ in range(3)], [True, False, False])
+        marker = self.home / "state" / "review-reminded-2026-11-28.json"
+        self.assertEqual(marker.stat().st_mode & 0o777, 0o600)
 
     def test_bad_state_file_restarts_the_clock(self):
         self.state.write_text("{not json")
         self.assertFalse(review.due("2026-11-28"))
         self.state.write_text(json.dumps({"last_run": "yesterday", "prompt": "free text"}))
+        self.assertFalse(review.due("2026-11-28"))
+        self.state.write_text(json.dumps(["not", "a", "dict"]))
         self.assertFalse(review.due("2026-11-28"))
         self.assertEqual(json.loads(self.state.read_text()), {"last_run": "2026-11-28"})
 

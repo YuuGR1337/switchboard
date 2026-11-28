@@ -52,7 +52,11 @@ try:
             usage.clear_seen()
         pending = profiles.pending(inv)
         n_pending = len(pending) if pending and pending_is_news(pending) else 0
-        msg = message(route.overlap_categories(profiles.load_all(), inv), n_pending, review.due())
+        try:
+            review_due = review.due()
+        except Exception:  # reminder state must never cost the routing guidance
+            review_due = False
+        msg = message(route.overlap_categories(profiles.load_all(), inv), n_pending, review_due)
         if msg:
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": msg}}))
 

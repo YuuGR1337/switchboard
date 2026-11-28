@@ -6,6 +6,7 @@ network calls. The only thing written is the date of the last review (for the op
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, timedelta
 
 from switchboard import paths, profiles
@@ -47,7 +48,8 @@ def turn_off(h: dict) -> list[dict]:
     items = [{"kind": "plugin", "id": p["plugin_key"], "tokens": p["tokens"], "mcp_servers": p.get("mcp_servers", []),
               "action": f"Turn off {p['plugin_key']} with /plugin"} for p in h.get("plugins") or []]
     items += [{"kind": s.get("kind", "skill"), "id": s["id"], "tokens": s["tokens"],
-               "action": f"Remove or move the folder {s.get('path')}"} for s in h.get("skills") or []]
+               "action": f"Remove or move the {'folder' if s.get('kind', 'skill') == 'skill' else 'file'} {s.get('path')}"}
+              for s in h.get("skills") or []]
     return sorted(items, key=lambda x: -x["tokens"])
 
 
@@ -67,6 +69,11 @@ def find_skill(gap_report: dict) -> list[dict]:
 def build(audit_groups: list, h: dict, gap_report: dict, known) -> dict:
     out = {"reprofile": _section(reprofile(audit_groups, known)), "turn_off": _section(turn_off(h)),
            "find_skill": _section(find_skill(gap_report))}
+    # groups the upstream reports already left out still count, so `omitted` covers every one
+    for key, extra in (("turn_off", sum((h.get("omitted") or {}).get(k, 0) for k in ("plugins", "skills"))),
+                       ("find_skill", gap_report.get("omitted") or 0)):
+        if isinstance(extra, int) and extra > 0:
+            out[key]["omitted"] = out[key].get("omitted", 0) + extra
     note = hygiene_note(h)
     if note:
         out["turn_off"]["note"] = note
@@ -79,17 +86,16 @@ def _state_file():
     return paths.home() / "review.json"
 
 
-def _state() -> dict:
+def _last_run():
     try:
         s = json.loads(_state_file().read_text())
-    except (OSError, ValueError):
-        return {}
-    return {k: v for k, v in s.items() if k in ("last_run", "last_reminded") and isinstance(v, str)} \
-        if isinstance(s, dict) else {}
+        return date.fromisoformat(s["last_run"]) if isinstance(s, dict) and isinstance(s.get("last_run"), str) else None
+    except (OSError, ValueError, KeyError):
+        return None
 
 
-def _save(state: dict) -> None:
-    paths.write_private(_state_file(), json.dumps(state, sort_keys=True))
+def _save_last_run(day: str) -> None:
+    paths.write_private(_state_file(), json.dumps({"last_run": day}))
 
 
 def reminder_on() -> bool:
@@ -100,9 +106,21 @@ def reminder_on() -> bool:
 
 
 def mark_run(today: str | None = None) -> None:
-    """Remember the date of this review (a date only), so the reminder waits another week."""
-    if reminder_on():
-        _save(dict(_state(), last_run=today or date.today().isoformat()))
+    """Remember the date of this review (a date only), also while the reminder is off, so turning it back on
+    counts from the real last review."""
+    _save_last_run(today or date.today().isoformat())
+
+
+def _claim_today(today: str) -> bool:
+    """Atomically claim today's reminder, so concurrent session starts show it once. The marker sits in `state/`,
+    which is cleared after a day."""
+    marker = paths.home() / "state" / f"review-reminded-{today}.json"
+    marker.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        os.close(os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600))
+    except FileExistsError:
+        return False
+    return True
 
 
 def due(today: str | None = None) -> bool:
@@ -111,13 +129,10 @@ def due(today: str | None = None) -> bool:
     if not reminder_on():
         return False
     today = today or date.today().isoformat()
-    s = _state()
-    try:
-        last = date.fromisoformat(s["last_run"])
-    except (KeyError, ValueError):
-        _save(dict(s, last_run=today))
+    last = _last_run()
+    if last is None:
+        _save_last_run(today)
         return False
-    if (date.fromisoformat(today) - last) < timedelta(days=REMIND_DAYS) or s.get("last_reminded") == today:
+    if (date.fromisoformat(today) - last) < timedelta(days=REMIND_DAYS):
         return False
-    _save(dict(s, last_reminded=today))
-    return True
+    return _claim_today(today)

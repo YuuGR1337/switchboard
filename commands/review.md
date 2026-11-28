@@ -8,7 +8,8 @@ with its `action`:
 - **Re-profile**: each item of `reprofile`: the task type (category, targets, focus) and how many times the top
   pick was passed over (`overrides`). Action: the `/switchboard:profile …` command.
 - **Turn off**: each item of `turn_off`: the plugin or skill `id`, its kind and ≈`tokens` saved. Action: as given.
-  For a plugin, add that turning it off also removes its MCP servers (`mcp_servers`, if any) and hooks. If the
+  For a plugin, add that turning it off also removes its MCP servers (`mcp_servers`, if any) and hooks, so check
+  it is not kept for those (a memory or context tool, safety hooks) before turning it off. If the
   section has a `note` instead of items, say it in one line (usage logging is off, or still collecting days).
 - **Find a skill**: each item of `find_skill`: the task type and how many times it came up (`count`). Action: the
   search command, which the user may choose to run in a skill directory.

@@ -91,6 +91,16 @@ class HooksTest(unittest.TestCase):
         (self.sb / "settings.json").write_text(json.dumps({"review_reminder": False}))
         self.assertEqual(self.session(), "")
 
+    def test_session_keeps_guidance_when_review_state_fails(self):
+        self.seed_review_profiles()
+        self.session()
+        f = self.sb / "review.json"
+        f.unlink()
+        f.mkdir()  # reading and writing the reminder state now fails
+        out = json.loads(self.session())["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("call the switchboard `route` tool", out)
+        self.assertNotIn("/switchboard:review", out)
+
     def test_session_lists_overlap_and_pending(self):
         from switchboard import profiles
         ch, proj = build_fixture(self.root)

@@ -140,8 +140,8 @@ Find a skill
 The re-profile command names the top pick that kept being passed over and the skills chosen instead (installed
 skill ids only). "Turn off" shows a one-line note instead while usage logging is off or the hygiene window is
 still filling. When a section has more than 3 items, the rest are counted and the full command is named.
-Review changes nothing and runs nothing: every action is yours to take. It never reads session transcripts,
-stores no prompts and makes no network calls.
+Review runs nothing and changes no settings or data beyond the date of the last review: every action is yours
+to take. It never reads session transcripts, stores no prompts and makes no network calls.
 
 **Weekly reminder (optional).** When `/switchboard:review` hasn't run for 7 days or more, session start adds one
 line suggesting it, at most once a day:
@@ -150,8 +150,9 @@ line suggesting it, at most once a day:
 Switchboard: it's been a week since /switchboard:review; offer it to see what to fix.
 ```
 
-The first session start only starts the clock, so a new install isn't reminded straight away. The dates are kept in
-`~/.switchboard/review.json`. Turn the reminder off with `{"review_reminder": false}` in
+The first session start only starts the clock, so a new install isn't reminded straight away. The date of the last
+review is kept in `~/.switchboard/review.json` (also while the reminder is off, so turning it back on counts from
+your real last review). Turn the reminder off with `{"review_reminder": false}` in
 `~/.switchboard/settings.json`.
 
 ### `/switchboard:report`
@@ -242,7 +243,7 @@ sections until Claude has run a skill or agent with usage logging on.
 | `profiles/*.json` | One profile per skill |
 | `choices.jsonl` | Per pick: date, task features (category, targets, focus, stack, depth, cost, role), skills offered, skill chosen (or the literal `direct`) |
 | `gaps.jsonl` | Per gap (a task no installed skill fitted): date and task features (category, targets, focus, stack, depth, cost, role) only |
-| `review.json` | The date of the last `/switchboard:review` and of the last reminder (dates only), for the optional weekly reminder |
+| `review.json` | The date of the last `/switchboard:review` (a date only), for the optional weekly reminder; the day's reminder marker sits in `state/` |
 | `state/` | Per session: reminder-hook timestamps, the skill names you typed as `/name`, pending area names, and deny and choice timestamps (names and timestamps only, never the message); deleted after a day |
 | `report.html` | The latest activity report, written only when you run `/switchboard:report` |
 | `last_offer.json` | A hash of the unprofiled-skill list, so you are offered profiling only when it changes |
