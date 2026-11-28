@@ -53,11 +53,7 @@ def record(task: dict, offered: list[str], chosen: str, known=None) -> None:
     row = dict(features(task), date=date.today().isoformat(),
                offered=[x for x in (offered if isinstance(offered, list) else []) if ok(x)][:10],
                chosen=chosen if chosen == DIRECT or ok(chosen) else None)
-    log = _log()
-    if not log.exists():
-        paths.write_private(log, "")
-    with log.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, sort_keys=True) + "\n")
+    paths.append_private(_log(), json.dumps(row, sort_keys=True) + "\n")
 
 
 def rows() -> list[dict]:

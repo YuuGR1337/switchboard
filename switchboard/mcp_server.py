@@ -12,7 +12,7 @@ from datetime import date  # noqa: E402
 
 from switchboard import choices, gaps, hygiene, profiles, report, review, route, scan_claude, usage  # noqa: E402
 
-VERSION = "0.10.0"
+VERSION = "0.10.1"
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")  # newest first; the subset this server speaks
 OBJ = {"type": "object"}
 STRS = {"type": "array", "items": {"type": "string"}}
@@ -97,7 +97,7 @@ TOOLS = [
                     "unused plugins/skills to turn off (from hygiene) and recurring gaps (from gaps), at most 3 "
                     "each, each item with one suggested action. Read-only; changes and runs nothing.",
      "inputSchema": schema()},
-    {"name": "forget", "description": "Delete the local choice log. Pass confirm: true only after the user agreed.",
+    {"name": "forget", "description": "Delete the local choice, usage and gap history (profiles are kept). Pass confirm: true only after the user agreed.",
      "inputSchema": schema({"confirm": {"type": "boolean"}}, ["confirm"])},
     {"name": "report", "description": "Write a local HTML activity report to ~/.switchboard/report.html and return its path.",
      "inputSchema": schema()},
@@ -135,7 +135,10 @@ def call_tool(name: str, args: dict):
         task = args.get("task") or {}
         out = route.route(task, profiles.load_all(), inventory(), choices.similar(task))
         if out.get("gap"):
-            gaps.record(task)  # task features only; skipped when record_choices is false
+            try:
+                gaps.record(task)  # task features only; skipped when record_choices is false
+            except OSError:
+                pass  # optional history: a failed write must not fail the route
         return out
     if name == "record_choice":
         known = set(inventory())

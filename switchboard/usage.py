@@ -77,13 +77,8 @@ def record(ids, today=None) -> None:
     ids = [i for i in ids if isinstance(i, str)]
     if not ids or not recording_on():
         return
-    log = _log()
-    if not log.exists():
-        paths.write_private(log, "")
     day = today or date.today().isoformat()
-    with log.open("a", encoding="utf-8") as f:
-        for i in ids:
-            f.write(json.dumps({"date": day, "id": i}, sort_keys=True) + "\n")
+    paths.append_private(_log(), "".join(json.dumps({"date": day, "id": i}, sort_keys=True) + "\n" for i in ids))
 
 
 def rows() -> list:

@@ -118,9 +118,11 @@ want to; Switchboard never runs it and never goes online:
 - docs · api: 2 times, last 2026-11-20. Try: npx skills find docs api
 ```
 
-Gaps are logged to `~/.switchboard/gaps.jsonl` as task features and a date only (the same fixed values as
-`choices.jsonl`, never your prompt). Setting `{"record_choices": false}` in `~/.switchboard/settings.json` stops
-gap logging too.
+Gaps come from two files. Tasks where `route` found no good candidate are logged to `~/.switchboard/gaps.jsonl`
+as a date and fixed-value task features only (category, targets, focus, depth, cost, role; never `stack` and never
+your prompt). "No skill, do it directly" picks stay in `choices.jsonl` and are merged into the report when you run
+it. Setting `{"record_choices": false}` in `~/.switchboard/settings.json` stops both. `/switchboard:forget` deletes
+both files.
 
 ### `/switchboard:review`
 
@@ -243,7 +245,7 @@ sections until Claude has run a skill or agent with usage logging on.
 | `inventory.json` | Installed skill ids, names, paths, descriptions, hashes |
 | `profiles/*.json` | One profile per skill |
 | `choices.jsonl` | Per pick: date, task features (category, targets, focus, stack, depth, cost, role), skills offered, skill chosen (or the literal `direct`) |
-| `gaps.jsonl` | Per gap (a task no installed skill fitted): date and task features (category, targets, focus, stack, depth, cost, role) only |
+| `gaps.jsonl` | Per gap (a task no installed skill fitted): date and fixed-value task features (category, targets, focus, depth, cost, role) only |
 | `review.json` | One date only: the last `/switchboard:review`, or the first session start before any review, for the optional weekly reminder; the day's reminder marker is an empty file in `state/` |
 | `state/` | Per session: reminder-hook timestamps, the skill names you typed as `/name`, pending area names, and deny and choice timestamps (names and timestamps only, never the message); deleted after a day |
 | `report.html` | The latest activity report, written only when you run `/switchboard:report` |
