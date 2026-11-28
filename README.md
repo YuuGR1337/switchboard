@@ -131,7 +131,9 @@ shows which one you picked last time, so overlapping skills are compared on more
 The main ones:
 
 - `Bash` is not gated (it cannot tell a read from a write), so a shell command that writes files is not caught.
-- Claude Code only. The scanner sits behind a small interface (`list_skills`) so other platforms can follow.
+- Claude Code only. The scanner sits behind a small interface (`list_skills`) so other platforms can follow;
+  DeepSeek Harness (DSH) has an implemented scanner in `switchboard/scan_dsh.py` with the same interface
+  (user skills at `~/.dsh/skills`, project skills at `.dsh/skills`), not yet wired into the hooks.
 
 Full list: [docs/reference.md](docs/reference.md#limits).
 
