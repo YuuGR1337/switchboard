@@ -107,8 +107,9 @@ To also hold edits and agent calls until routing has happened, see
 | `/switchboard:forget` | Delete your choice, usage and gap history (asks first) |
 
 Pairs well with [find-skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills):
-`/switchboard:gaps` tells you which task types have no skill, find-skills helps you find one, and Switchboard keeps
-the extra skills from overlapping. Switchboard never runs find-skills or installs anything itself.
+`/switchboard:gaps` lists task types where routing found no good installed skill (or where you chose to work
+directly), find-skills helps you look for one, and when installed skills overlap, Switchboard's routing compares them
+for each task. Switchboard never runs find-skills or installs anything itself.
 
 ## What you'll see
 
