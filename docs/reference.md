@@ -106,6 +106,22 @@ profiles are wrong:
 Re-profiling these skills (/switchboard:profile) may help if their profiles look off.
 ```
 
+### `/switchboard:gaps`
+
+Task types no installed skill covers in the last 30 days (pass a number of days, 1–365, to change the window).
+A task counts as a gap when `route` finds no candidate or the top one scores below `GAP_SCORE` (0.3), or when you
+chose "No skill, do it directly". Each group comes with a search phrase you can run in a skill directory if you
+want to; Switchboard never runs it and never goes online:
+
+```
+- testing · ui · accessibility: 4 times, last 2026-11-26. Try: npx skills find testing ui accessibility
+- docs · api: 2 times, last 2026-11-20. Try: npx skills find docs api
+```
+
+Gaps are logged to `~/.switchboard/gaps.jsonl` as task features and a date only (the same fixed values as
+`choices.jsonl`, never your prompt). Setting `{"record_choices": false}` in `~/.switchboard/settings.json` stops
+gap logging too.
+
 ### `/switchboard:report`
 
 ```
@@ -143,11 +159,11 @@ turn it back on.
 ### `/switchboard:forget`
 
 ```
-Delete your local history (choices.jsonl, usage.jsonl)? Profiles are kept.
+Delete your local history (choices.jsonl, usage.jsonl, gaps.jsonl)? Profiles are kept.
   ● Delete my history
   ○ Keep it
 
-Removed 89 choice entries and 1,204 usage entries.
+Removed 89 choice entries, 1,204 usage entries and 6 gap entries.
 ```
 
 ## Activity report
@@ -193,6 +209,7 @@ sections until Claude has run a skill or agent with usage logging on.
 | `inventory.json` | Installed skill ids, names, paths, descriptions, hashes |
 | `profiles/*.json` | One profile per skill |
 | `choices.jsonl` | Per pick: date, task features (category, targets, focus, stack, depth, cost, role), skills offered, skill chosen (or the literal `direct`) |
+| `gaps.jsonl` | Per gap (a task no installed skill fitted): date and task features (category, targets, focus, stack, depth, cost, role) only |
 | `state/` | Per session: reminder-hook timestamps, the skill names you typed as `/name`, pending area names, and deny and choice timestamps (names and timestamps only, never the message); deleted after a day |
 | `report.html` | The latest activity report, written only when you run `/switchboard:report` |
 | `last_offer.json` | A hash of the unprofiled-skill list, so you are offered profiling only when it changes |

@@ -15,6 +15,7 @@ LIMIT = 10  # a coarse shortlist: Claude picks the 2–3 to offer by best_for / 
 MAX_BYTES, MIN_KEEP = 3800, 2
 PICK_FIELDS = ("does", "best_for", "not_for", "role", "cost")  # what Claude needs to choose; the rest stays local
 FULL_TAGS = 3  # a field with more tags than this is discounted
+GAP_SCORE = 0.3  # a top candidate scoring below this (out of 8) is no real fit: the task is a gap
 COST_RANK = {"single-pass": 0, "multi-agent": 1, "workflow": 2}  # tie-break: the lighter skill first
 NEXT = ("Pick the 2–3 candidates whose best_for/not_for fit this task best and ask the user with AskUserQuestion "
         "(one option per candidate, reason in its description, a past choice as a label), then call record_choice. "
@@ -91,6 +92,8 @@ def route(task: dict, profiles: dict, inventory: dict, past: list[dict]) -> dict
         cands.append(c)
     overlap = len(cands) >= 2
     out = {"candidates": cands, "overlap": overlap, **({"next": NEXT} if overlap else {})}
+    if not cands or cands[0]["score"] < GAP_SCORE:
+        out["gap"] = True  # no installed entry fits this task type; /switchboard:gaps lists them
     # context tools (such as context-mode) swap larger MCP results for a search stub Claude cannot read
     while len(json.dumps(out)) > MAX_BYTES and len(cands) > MIN_KEEP:
         cands.pop()

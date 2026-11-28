@@ -51,7 +51,7 @@ class McpTest(unittest.TestCase):
         tools = {t["name"] for t in self.rpc("tools/list")["result"]["tools"]}
         self.assertEqual(tools, {"route", "record_choice", "pending_profiles", "save_profile", "pending_roles", "set_role",
                                  "pending_domains", "set_domain", "pending_focus_tags", "set_focus_tag",
-                                 "pending_target_tags", "set_target_tag", "status", "audit", "forget", "report",
+                                 "pending_target_tags", "set_target_tag", "status", "audit", "gaps", "forget", "report",
                                  "hygiene", "report_native_skills"})
 
     def test_hygiene_collecting(self):
@@ -126,7 +126,19 @@ class McpTest(unittest.TestCase):
         self.assertEqual((rep["picks"], rep["skills"]), (1, 4))
         err, refused = self.call("forget")  # deleting needs an explicit confirm
         self.assertEqual((refused["removed"], refused["error"][:8]), (0, "confirm:"))
-        self.assertEqual(self.call("forget", confirm=True)[1], {"removed": 1, "usage_removed": 0})
+        self.assertEqual(self.call("forget", confirm=True)[1], {"removed": 1, "usage_removed": 0, "gaps_removed": 0})
+
+    def test_gap_logged_listed_and_forgotten(self):
+        root = Path(self.tmp.name) / "sbhome"
+        err, r = self.call("route", task={"category": "docs", "targets": ["docs"], "summary": "my private notes"})
+        self.assertFalse(err)
+        self.assertIs(r.get("gap"), True)
+        self.assertNotIn("private", (root / "gaps.jsonl").read_text())
+        err, g = self.call("gaps", days=7)
+        self.assertFalse(err)
+        self.assertEqual([(x["category"], x["count"], x["search"]) for x in g["groups"]], [("docs", 1, "docs")])
+        self.assertEqual(self.call("forget", confirm=True)[1]["gaps_removed"], 1)
+        self.assertFalse((root / "gaps.jsonl").exists())
 
     def test_status_lists_overlapping_skills(self):
         pend = self.call("pending_profiles", limit=20)[1]["pending"]

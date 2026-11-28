@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from collections import Counter  # noqa: E402
 from datetime import date  # noqa: E402
 
-from switchboard import choices, hygiene, profiles, report, route, scan_claude, usage  # noqa: E402
+from switchboard import choices, gaps, hygiene, profiles, report, route, scan_claude, usage  # noqa: E402
 
-VERSION = "0.8.3"
+VERSION = "0.9.0"
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")  # newest first; the subset this server speaks
 OBJ = {"type": "object"}
 STRS = {"type": "array", "items": {"type": "string"}}
@@ -89,6 +89,10 @@ TOOLS = [
                            ["id", "content_hash", "target_tag"])},
     {"name": "status", "description": "Counts of skills, profiles, pending and overlapping categories, with the entries that overlap in each.", "inputSchema": schema()},
     {"name": "audit", "description": "Task types where the user keeps passing over the top pick.", "inputSchema": schema()},
+    {"name": "gaps", "description": "Task types no installed skill fits (route found no good candidate, or the user "
+                    "picked direct), grouped and most frequent first, each with a search phrase the user may run "
+                    "in a skill directory. Read-only; runs nothing.",
+     "inputSchema": schema({"days": {"type": "integer", "minimum": gaps.MIN_DAYS, "maximum": gaps.MAX_DAYS}})},
     {"name": "forget", "description": "Delete the local choice log. Pass confirm: true only after the user agreed.",
      "inputSchema": schema({"confirm": {"type": "boolean"}}, ["confirm"])},
     {"name": "report", "description": "Write a local HTML activity report to ~/.switchboard/report.html and return its path.",
@@ -125,7 +129,10 @@ def hygiene_status(h: dict):
 def call_tool(name: str, args: dict):
     if name == "route":
         task = args.get("task") or {}
-        return route.route(task, profiles.load_all(), inventory(), choices.similar(task))
+        out = route.route(task, profiles.load_all(), inventory(), choices.similar(task))
+        if out.get("gap"):
+            gaps.record(task)  # task features only; skipped when record_choices is false
+        return out
     if name == "record_choice":
         known = set(inventory())
         chosen = args.get("chosen")
@@ -191,10 +198,12 @@ def call_tool(name: str, args: dict):
         return hygiene_report(args.get("days", hygiene.DEFAULT_DAYS))
     if name == "audit":
         return {"groups": choices.audit()}
+    if name == "gaps":
+        return gaps.report(args.get("days", gaps.DEFAULT_DAYS))
     if name == "forget":
         if args.get("confirm") is not True:  # deleting the log needs an explicit yes from the user
             return {"removed": 0, "error": "confirm: ask the user first, then call again with confirm: true"}
-        return {"removed": choices.forget(), "usage_removed": usage.forget()}
+        return {"removed": choices.forget(), "usage_removed": usage.forget(), "gaps_removed": gaps.forget()}
     if name == "report":
         inv, profs = inventory(), profiles.load_all()
         path = report.write(inv, profs, scan_claude.current_mcp())
