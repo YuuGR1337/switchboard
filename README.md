@@ -100,9 +100,10 @@ To also hold edits and agent calls until routing has happened, see
 | `/switchboard:profile` | Profile new or changed skills, and backfill roles for profiles saved before v0.3 |
 | `/switchboard:status` | Counts and overlapping task areas |
 | `/switchboard:audit` | Task types where you keep passing over the top pick |
+| `/switchboard:gaps` | Task types no installed skill covers, with a search phrase to find one |
 | `/switchboard:report` | Build a local HTML report of your activity ([details](docs/reference.md#activity-report)) |
 | `/switchboard:hygiene` | Suggest unused plugins and skills to turn off, with the context tokens each would save |
-| `/switchboard:forget` | Delete your choice and usage history (asks first) |
+| `/switchboard:forget` | Delete your choice, usage and gap history (asks first) |
 
 ## What you'll see
 

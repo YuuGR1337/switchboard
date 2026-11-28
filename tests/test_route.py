@@ -188,6 +188,21 @@ class RouteTest(unittest.TestCase):
         only_one = {k: v for k, v in FIX["inventory"].items() if k == "user:review"}
         self.assertEqual(route.overlap_skills(FIX["profiles"], only_one), {})
 
+    def test_gap_when_no_candidates(self):
+        r = route.route({"category": "docs", "targets": ["docs"]}, FIX["profiles"], FIX["inventory"], [])
+        self.assertEqual((r["candidates"], r.get("gap")), ([], True))
+
+    def test_gap_when_top_score_is_low(self):
+        r = run({"targets": ["infra"], "focus": ["ux"]})  # no fixture profile covers either
+        self.assertTrue(r["candidates"])
+        self.assertLess(r["candidates"][0]["score"], route.GAP_SCORE)
+        self.assertIs(r.get("gap"), True)
+
+    def test_no_gap_on_a_good_match(self):
+        r = run({"targets": ["pr"], "focus": ["merge-readiness"], "depth": "thorough"})
+        self.assertGreaterEqual(r["candidates"][0]["score"], route.GAP_SCORE)
+        self.assertNotIn("gap", r)
+
     def test_missing_category_rejected(self):
         with self.assertRaises(ValueError):
             route.route({"targets": ["pr"]}, FIX["profiles"], FIX["inventory"], [])

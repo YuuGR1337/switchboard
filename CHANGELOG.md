@@ -2,6 +2,10 @@
 
 Notable changes in each release. Full notes: [Releases](https://github.com/surenganne/switchboard/releases).
 
+## [0.9.0](https://github.com/surenganne/switchboard/releases/tag/v0.9.0) - 2026-11-28
+
+- `/switchboard:gaps`: task types no installed skill covers, with a search phrase you can run yourself; `route` marks them `gap: true` ([#41](https://github.com/surenganne/switchboard/issues/41))
+
 ## [0.8.3](https://github.com/surenganne/switchboard/releases/tag/v0.8.3) - 2026-11-28
 
 - Re-profile a skill when its bundled scripts change, not only its `.md` files ([#37](https://github.com/surenganne/switchboard/pull/37))
