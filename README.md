@@ -169,12 +169,19 @@ claude plugin uninstall switchboard@switchboard
 rm -rf ~/.switchboard
 ```
 
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `python3: command not found` or version older than 3.9 | Install/update Python 3.9+ and ensure `python3` is on your `PATH`. |
+| Updated Switchboard but changes aren't picked up | Bump the `version` field in `plugin.toml` so Claude Code detects the update. |
+| Want to disable primary-skill mode | Run `/switchboard:profile` and remove the `primary: true` line from the skill's profile YAML. |
+
 ## Development
 
 ```sh
 git clone https://github.com/surenganne/switchboard.git && cd switchboard
 python3 -m unittest discover -s tests -t .
-```
 
 The README images are exported SVGs in `docs/images/`; their editable HTML sources are in `docs/diagrams/`.
 
